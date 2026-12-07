@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>HOS-AR Members</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9efe9;
+    --surface:#fbfdfb;
+    --surface-2:#eef4ee;
+    --ink:#1b2a24;
+    --muted:#52665c;
+    --line:#cfdcd1;
+    --accent:#14594c;
+    --accent-ink:#ffffff;
+    --accent-soft:#dcebe2;
+    --amber:#8a5a12;
+    --amber-soft:#f7ead2;
+    --danger:#8f2d24;
+    --danger-soft:#f8e3df;
+    --safe-soft:#e2efe4;
+    --shadow:0 10px 30px rgba(27,42,36,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1713;
+      --surface:#18231d;
+      --surface-2:#1e2b23;
+      --ink:#edf4ef;
+      --muted:#a9bcb0;
+      --line:#2e4036;
+      --accent:#7fc8b2;
+      --accent-ink:#0d1f18;
+      --accent-soft:#21382e;
+      --amber:#e8bd7a;
+      --amber-soft:#372c1a;
+      --danger:#f0a79d;
+      --danger-soft:#3d211d;
+      --safe-soft:#203529;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px;
+    line-height:1.55;
+  }
+  main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+  h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.2;margin:0}
+  p{margin:0}
+
+  /* ---------- Opening statements ---------- */
+  .opening{
+    background:var(--accent);
+    color:var(--accent-ink);
+    border-radius:22px;
+    padding:26px 24px 24px;
+    box-shadow:var(--shadow);
+  }
+  @media (prefers-color-scheme: dark){
+    .opening{background:#173a30;color:#edf7f1}
+  }
+  .labyrinth-title{
+    font-size:clamp(26px,6vw,34px);
+    font-weight:600;
+    line-height:1.25;
+  }
+  .paradox{
+    margin-top:12px;
+    font-family:"Source Serif 4",Georgia,serif;
+    font-style:italic;
+    font-size:19px;
+    line-height:1.5;
+  }
+  .worth{
+    margin-top:22px;
+    padding-top:20px;
+    border-top:1px solid rgba(255,255,255,.28);
+    font-family:"Source Serif 4",Georgia,serif;
+    font-size:clamp(21px,5vw,27px);
+    font-weight:600;
+    line-height:1.35;
+  }
+  .principles{
+    list-style:none;margin:22px 0 0;padding:20px 0 0;
+    border-top:1px solid rgba(255,255,255,.28);
+    display:grid;gap:14px;
+  }
+  .principles li{padding-left:18px;position:relative}
+  .principles li::before{
+    content:"";position:absolute;left:0;top:.55em;
+    width:7px;height:7px;border-radius:50%;
+    background:currentColor;opacity:.75;
+  }
+  .principles strong{font-weight:800}
+  .universal{margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,255,255,.28)}
+  .universal .lead{
+    font-family:"Source Serif 4",Georgia,serif;
+    font-size:21px;font-weight:600;display:block;margin-bottom:6px;
+  }
+  /* ---------- Sections ---------- */
+  section{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    margin-top:18px;
+    box-shadow:var(--shadow);
+  }
+  .section-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .step{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);
+    font-weight:800;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;
+    transform:translateY(4px);
+  }
+  @media (prefers-color-scheme: dark){ .step{color:var(--accent)} }
+  h2{font-size:25px;font-weight:600}
+  .subtext{color:var(--muted);margin:2px 0 0 42px;font-size:15px}
+  .section-body{margin-top:16px}
+
+  label.field-label{display:block;font-weight:700;margin-bottom:8px}
+  input[type="text"]{
+    width:100%;min-height:54px;padding:12px 14px;
+    font:inherit;color:var(--ink);
+    background:var(--surface-2);
+    border:1.5px solid var(--line);border-radius:12px;
+  }
+  input[type="text"]:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:transparent}
+  input[type="text"]::placeholder{color:var(--muted)}
+
+  /* ---------- Sliders ---------- */
+  .slider-row{padding:16px 0;border-top:1px solid var(--line)}
+  .slider-row:first-child{border-top:0;padding-top:4px}
+  .slider-row:last-child{padding-bottom:2px}
+  .slider-top{display:flex;align-items:center;gap:12px}
+  .letter{
+    flex:0 0 auto;width:40px;height:40px;border-radius:12px;
+    background:var(--accent);color:var(--accent-ink);
+    font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:21px;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  @media (prefers-color-scheme: dark){ .letter{background:#2a5a4b;color:#edf7f1} }
+  .slider-name{font-weight:800;font-size:18px;line-height:1.25}
+  .slider-hint{color:var(--muted);font-size:14.5px;line-height:1.4;margin-top:1px}
+  .slider-value{
+    margin-left:auto;flex:0 0 auto;
+    min-width:58px;text-align:center;
+    background:var(--accent-soft);color:var(--ink);
+    font-weight:800;font-size:20px;
+    padding:6px 10px;border-radius:10px;
+    font-variant-numeric:tabular-nums;
+  }
+  .slider-wrap{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .scale-end{color:var(--muted);font-size:13px;font-weight:700;min-width:18px;text-align:center}
+  input[type="range"]{
+    flex:1;appearance:none;-webkit-appearance:none;
+    height:44px;background:transparent;margin:0;cursor:pointer;min-width:0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:8px;border-radius:999px;background:var(--line);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:30px;height:30px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--surface);
+    box-shadow:0 2px 8px rgba(0,0,0,.28);
+    margin-top:-11px;
+  }
+  input[type="range"]::-moz-range-track{height:8px;border-radius:999px;background:var(--line)}
+  input[type="range"]::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;
+    background:var(--accent);border:3px solid var(--surface);
+    box-shadow:0 2px 8px rgba(0,0,0,.28);
+  }
+  input[type="range"]:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:10px}
+
+  /* ---------- Equations ---------- */
+  .eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .eq-card{
+    background:var(--surface-2);border:1px solid var(--line);
+    border-radius:14px;padding:14px 16px;
+  }
+  .eq-card.wide{grid-column:1 / -1}
+  .eq-label{font-weight:800;font-size:15px}
+  .eq-formula{color:var(--muted);font-size:13.5px;margin-top:1px}
+  .eq-value{
+    font-family:"Source Serif 4",Georgia,serif;
+    font-size:34px;font-weight:600;line-height:1.15;margin-top:6px;
+    font-variant-numeric:tabular-nums;
+  }
+  .eq-note{color:var(--muted);font-size:14.5px;margin-top:4px;line-height:1.45}
+  .grit-card{background:var(--amber-soft);border-color:transparent}
+  .grit-line{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .grit-name{font-family:"Source Serif 4",Georgia,serif;font-size:22px;font-weight:600}
+  .safe-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-weight:800;font-size:18px;margin-top:8px;
+    padding:8px 14px;border-radius:999px;
+    background:var(--safe-soft);
+  }
+  .safe-badge.on{background:var(--danger-soft);color:var(--danger)}
+  .focus-line{font-size:17px;margin-top:6px;line-height:1.5}
+
+  /* ---------- Submit ---------- */
+  .preview-label{font-weight:700;margin-bottom:8px}
+  .preview{
+    background:var(--surface-2);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px;
+    font-size:15.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;
+  }
+  .submit-note{color:var(--muted);font-size:14.5px;margin-top:12px}
+  .btn-row{display:grid;gap:12px;margin-top:18px}
+  button{
+    font:inherit;font-weight:800;cursor:pointer;
+    min-height:56px;padding:14px 20px;border-radius:14px;
+    border:1.5px solid transparent;
+  }
+  button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);font-size:18px}
+  @media (prefers-color-scheme: dark){ .btn-primary{background:#2a5a4b;color:#edf7f1} }
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+  .status{min-height:1.55em;margin-top:14px;font-weight:600;font-size:15px}
+  .status:empty{margin-top:0;min-height:0}
+
+  @media (max-width:430px){
+    main{padding:14px 12px 40px}
+    .opening{padding:22px 18px 20px}
+    section{padding:18px 16px}
+    .eq-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .eq-value{font-size:29px}
+    .slider-value{min-width:52px;font-size:18px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <div class="opening">
+    <h1 class="labyrinth-title">Pan&rsquo;s Labyrinth of the Human Experience</h1>
+    <p class="paradox">No matter how individual someone&rsquo;s problems are, they are universal. But no matter how universal someone&rsquo;s problems are, they belong to that individual.</p>
+
+    <p class="worth">These scores do not measure your worth, your sobriety, your likelihood of relapse, or your success in recovery. They do not invalidate you or your experience.</p>
+
+    <ul class="principles">
+      <li><strong>Individual measurement:</strong> A person&rsquo;s results belong to that person.</li>
+      <li><strong>No comparative ranking:</strong> Other members&rsquo; scores do not determine someone&rsquo;s progress or potential.</li>
+      <li><strong>Personal development:</strong> The meaningful comparison is with one&rsquo;s own previous observations, not another member.</li>
+    </ul>
+
+    <p class="universal">
+      <span class="lead">Universal Humanity, Individual Experience.</span>
+      The group provides a shared human environment. The framework provides a common language. But the individual&rsquo;s experience remains their own.
+    </p>
+  </div>
+
+  <section aria-labelledby="h-participant">
+    <div class="section-head">
+      <span class="step" aria-hidden="true">1</span>
+      <h2 id="h-participant">Participant information</h2>
+    </div>
+    <div class="section-body">
+      <label class="field-label" for="participant-name">Participant name</label>
+      <input type="text" id="participant-name" placeholder="Enter your name" autocomplete="name" />
+    </div>
+  </section>
+
+  <section aria-labelledby="h-numbers">
+    <div class="section-head">
+      <span class="step" aria-hidden="true">2</span>
+      <h2 id="h-numbers">Your numbers</h2>
+    </div>
+    <div class="section-body">
+
+      <div class="slider-row">
+        <div class="slider-top">
+          <span class="letter" aria-hidden="true">S</span>
+          <div>
+            <div class="slider-name" id="label-s">Safety / Stability</div>
+            <div class="slider-hint">How safe and settled you feel right now.</div>
+          </div>
+          <output class="slider-value" id="value-s" for="slider-s">5</output>
+        </div>
+        <div class="slider-wrap">
+          <span class="scale-end" aria-hidden="true">0</span>
+          <input type="range" id="slider-s" min="0" max="10" step="0.5" value="5" aria-labelledby="label-s" />
+          <span class="scale-end" aria-hidden="true">10</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-top">
+          <span class="letter" aria-hidden="true">T</span>
+          <div>
+            <div class="slider-name" id="label-t">Tools</div>
+            <div class="slider-hint">Tools you can actually reach under load, not just recite.</div>
+          </div>
+          <output class="slider-value" id="value-t" for="slider-t">5</output>
+        </div>
+        <div class="slider-wrap">
+          <span class="scale-end" aria-hidden="true">0</span>
+          <input type="range" id="slider-t" min="0" max="10" step="0.5" value="5" aria-labelledby="label-t" />
+          <span class="scale-end" aria-hidden="true">10</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-top">
+          <span class="letter" aria-hidden="true">I</span>
+          <div>
+            <div class="slider-name" id="label-i">Internalization</div>
+            <div class="slider-hint">How much the skills feel like your own right now.</div>
+          </div>
+          <output class="slider-value" id="value-i" for="slider-i">1.0</output>
+        </div>
+        <div class="slider-wrap">
+          <span class="scale-end" aria-hidden="true">0</span>
+          <input type="range" id="slider-i" min="0" max="2" step="0.1" value="1" aria-labelledby="label-i" />
+          <span class="scale-end" aria-hidden="true">2</span>
+        </div>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-top">
+          <span class="letter" aria-hidden="true">R</span>
+          <div>
+            <div class="slider-name" id="label-r">Reflection / load</div>
+            <div class="slider-hint">Reflection and mental load &mdash; higher means more load / looping.</div>
+          </div>
+          <output class="slider-value" id="value-r" for="slider-r">5</output>
+        </div>
+        <div class="slider-wrap">
+          <span class="scale-end" aria-hidden="true">0</span>
+          <input type="range" id="slider-r" min="0" max="10" step="0.5" value="5" aria-labelledby="label-r" />
+          <span class="scale-end" aria-hidden="true">10</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section aria-labelledby="h-equations">
+    <div class="section-head">
+      <span class="step" aria-hidden="true">3</span>
+      <h2 id="h-equations">Equations</h2>
+    </div>
+    <p class="subtext">HOS-AR calculations</p>
+    <div class="section-body">
+      <div class="eq-grid">
+
+        <div class="eq-card">
+          <div class="eq-label">M1</div>
+          <div class="eq-formula">S + (T &times; I) + R &middot; surface capacity</div>
+          <div class="eq-value" id="eq-m1">15</div>
+        </div>
+
+        <div class="eq-card">
+          <div class="eq-label">M2</div>
+          <div class="eq-formula">S + (T &times; I) &minus; R &middot; depth capacity</div>
+          <div class="eq-value" id="eq-m2">5</div>
+        </div>
+
+        <div class="eq-card">
+          <div class="eq-label">L master</div>
+          <div class="eq-formula">min(S, T, 5I, R) &middot; lowest link</div>
+          <div class="eq-value" id="eq-lmaster">5</div>
+          <div class="eq-note" id="eq-lowest">Lowest link: Safety</div>
+        </div>
+
+        <div class="eq-card">
+          <div class="eq-label">L route</div>
+          <div class="eq-formula">min(S, T, R)</div>
+          <div class="eq-value" id="eq-lroute">5</div>
+        </div>
+
+        <div class="eq-card wide grit-card">
+          <div class="eq-label">GRIT ceiling</div>
+          <div class="grit-line">
+            <span class="eq-value" id="eq-grit">1.0</span>
+            <span class="grit-name" id="eq-grit-name">Observer</span>
+          </div>
+          <div class="eq-note" id="eq-grit-note">Facts only: what, when, who. Keep activation low; if it rises, step back.</div>
+        </div>
+
+        <div class="eq-card wide">
+          <div class="eq-label">Safe Mode</div>
+          <span class="safe-badge" id="eq-safe">Safe Mode: No</span>
+          <div class="eq-note" id="eq-safe-note">Safe Mode begins when S + T is below 5.</div>
+        </div>
+
+        <div class="eq-card wide">
+          <div class="eq-label">Focus</div>
+          <p class="focus-line" id="eq-focus">Low Safety: prioritize safety, orientation, and regulation.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-submit">
+    <div class="section-head">
+      <span class="step" aria-hidden="true">4</span>
+      <h2 id="h-submit">Submit</h2>
+    </div>
+    <div class="section-body">
+      <p class="preview-label" id="preview-label">Your results message</p>
+      <div class="preview" id="message-preview" aria-labelledby="preview-label"></div>
+      <p class="submit-note">Nothing is sent automatically. You choose how to send it and pick who receives it in your own phone.</p>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="btn-send">Send results to mediator</button>
+        <button type="button" class="btn-secondary" id="btn-copy">Copy</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var GRIT_NAMES = {
+    "0.0": "Off",
+    "0.5": "Glimpse",
+    "1.0": "Observer",
+    "1.5": "Integration",
+    "2.0": "Recalibration"
+  };
+  var GRIT_NOTES = {
+    "0.0": "No deep work. Grounding, containment, resource-building only.",
+    "0.5": "Name that the issue exists. Do not enter it. Return to grounding.",
+    "1.0": "Facts only: what, when, who. Keep activation low; if it rises, step back.",
+    "1.5": "How it still steers today. Feeling only if the room holds it; else drop to 1.0.",
+    "2.0": "Full-depth work. Only with I \u2265 1.0 and the room steady."
+  };
+  var FOCUS = {
+    S: "Low Safety: prioritize safety, orientation, and regulation.",
+    T: "Low Tools: provide a reachable tool or reduce complexity.",
+    I: "Low Internalization: facilitator carries more of the structure; don\u2019t demand independent processing.",
+    R: "High Reflection/load: reduce verbal demand, choices, pace, and cognitive load."
+  };
+  var LINK_NAMES = {
+    S: "Safety",
+    T: "Tools",
+    I: "Internalization",
+    R: "Reflection/load"
+  };
+
+  function gritBand(L) { return L < 1 ? 0 : L < 4 ? 0.5 : L < 7 ? 1 : L < 9 ? 1.5 : 2; }
+  function gritOne(S, T, I, Lm) {
+    if (S + T < 5) return 0;
+    var g = gritBand(Lm);
+    return (g === 2 && I < 1) ? 1.5 : g;
+  }
+
+  function fmt(n) {
+    var r = Math.round(n * 10) / 10;
+    return (r % 1 === 0) ? String(r) : r.toFixed(1);
+  }
+
+  var els = {
+    name: document.getElementById("participant-name"),
+    s: document.getElementById("slider-s"),
+    t: document.getElementById("slider-t"),
+    i: document.getElementById("slider-i"),
+    r: document.getElementById("slider-r"),
+    valueS: document.getElementById("value-s"),
+    valueT: document.getElementById("value-t"),
+    valueI: document.getElementById("value-i"),
+    valueR: document.getElementById("value-r"),
+    m1: document.getElementById("eq-m1"),
+    m2: document.getElementById("eq-m2"),
+    lMaster: document.getElementById("eq-lmaster"),
+    lRoute: document.getElementById("eq-lroute"),
+    lowest: document.getElementById("eq-lowest"),
+    grit: document.getElementById("eq-grit"),
+    gritName: document.getElementById("eq-grit-name"),
+    gritNote: document.getElementById("eq-grit-note"),
+    safe: document.getElementById("eq-safe"),
+    safeNote: document.getElementById("eq-safe-note"),
+    focus: document.getElementById("eq-focus"),
+    preview: document.getElementById("message-preview"),
+    send: document.getElementById("btn-send"),
+    copy: document.getElementById("btn-copy"),
+    status: document.getElementById("status")
+  };
+
+  function compute() {
+    var S = parseFloat(els.s.value);
+    var T = parseFloat(els.t.value);
+    var I = parseFloat(els.i.value);
+    var R = parseFloat(els.r.value);
+
+    var M1 = S + (T * I) + R;
+    var M2 = S + (T * I) - R;
+    var links = [
+      { key: "S", value: S },
+      { key: "T", value: T },
+      { key: "I", value: 5 * I },
+      { key: "R", value: R }
+    ];
+    var lowest = links[0];
+    for (var k = 1; k < links.length; k++) {
+      if (links[k].value < lowest.value) lowest = links[k];
+    }
+    var lMaster = lowest.value;
+    var lRoute = Math.min(S, T, R);
+    var safeMode = (S + T < 5);
+    var grit = gritOne(S, T, I, lMaster);
+
+    return {
+      S: S, T: T, I: I, R: R,
+      M1: M1, M2: M2,
+      lMaster: lMaster, lRoute: lRoute,
+      lowestKey: lowest.key,
+      safeMode: safeMode,
+      grit: grit
+    };
+  }
+
+  function buildMessage(c) {
+    var name = els.name.value.trim() || "Participant";
+    var when = new Date().toLocaleString(undefined, {
+      day: "numeric", month: "short",
+      hour: "numeric", minute: "2-digit"
+    });
+    return name + " \u2014 HOS-AR check-in " + when + ". " +
+      "S " + fmt(c.S) + ", T " + fmt(c.T) + ", I " + c.I.toFixed(1) + ", R " + fmt(c.R) + ". " +
+      "M1 " + fmt(c.M1) + ", M2 " + fmt(c.M2) + ". " +
+      "L master " + fmt(c.lMaster) + ", L route " + fmt(c.lRoute) + ". " +
+      "Lowest link " + fmt(c.lMaster) + " (" + LINK_NAMES[c.lowestKey] + "). " +
+      "GRIT " + c.grit.toFixed(1) + " (" + GRIT_NAMES[c.grit.toFixed(1)] + "). " +
+      "Safe Mode: " + (c.safeMode ? "Yes" : "No") + ".";
+  }
+
+  function update() {
+    var c = compute();
+    els.valueS.textContent = fmt(c.S);
+    els.valueT.textContent = fmt(c.T);
+    els.valueI.textContent = c.I.toFixed(1);
+    els.valueR.textContent = fmt(c.R);
+
+    els.m1.textContent = fmt(c.M1);
+    els.m2.textContent = fmt(c.M2);
+    els.lMaster.textContent = fmt(c.lMaster);
+    els.lRoute.textContent = fmt(c.lRoute);
+    els.lowest.textContent = "Lowest link: " + LINK_NAMES[c.lowestKey];
+
+    var gKey = c.grit.toFixed(1);
+    els.grit.textContent = gKey;
+    els.gritName.textContent = GRIT_NAMES[gKey];
+    els.gritNote.textContent = GRIT_NOTES[gKey];
+
+    if (c.safeMode) {
+      els.safe.textContent = "Safe Mode: Yes";
+      els.safe.classList.add("on");
+      els.safeNote.textContent =
+        "S + T is below 5. Grounding, containment, urge surfing, co-regulation, stabilization.";
+    } else {
+      els.safe.textContent = "Safe Mode: No";
+      els.safe.classList.remove("on");
+      els.safeNote.textContent = "Safe Mode begins when S + T is below 5.";
+    }
+
+    els.focus.textContent = FOCUS[c.lowestKey];
+    els.preview.textContent = buildMessage(c);
+    return c;
+  }
+
+  function setStatus(text) {
+    els.status.textContent = text;
+  }
+
+  function copyMessage(message) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(message);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = message;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) { resolve(); } else { reject(new Error("copy failed")); }
+    });
+  }
+
+  [els.s, els.t, els.i, els.r].forEach(function (slider) {
+    slider.addEventListener("input", function () {
+      setStatus("");
+      update();
+    });
+    slider.addEventListener("change", update);
+  });
+  els.name.addEventListener("input", function () {
+    setStatus("");
+    update();
+  });
+
+  els.copy.addEventListener("click", function () {
+    var message = buildMessage(update());
+    copyMessage(message).then(function () {
+      setStatus("Copied. Paste it wherever you send your results.");
+    }).catch(function () {
+      setStatus("Copy didn\u2019t work here. Press and hold the message above to copy it.");
+    });
+  });
+
+  els.send.addEventListener("click", function () {
+    var message = buildMessage(update());
+    if (navigator.share) {
+      navigator.share({ title: "HOS-AR check-in", text: message }).then(function () {
+        setStatus("");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") {
+          setStatus("Nothing was sent.");
+        } else {
+          copyMessage(message).then(function () {
+            setStatus("Sharing didn\u2019t open, so your results were copied instead. Paste them to send.");
+          }).catch(function () {
+            setStatus("Sharing didn\u2019t open here. Use Copy, then paste your results to send them.");
+          });
+        }
+      });
+    } else {
+      copyMessage(message).then(function () {
+        setStatus("Share isn\u2019t available here, so your results were copied instead. Paste them to send.");
+      }).catch(function () {
+        setStatus("Share isn\u2019t available here. Press and hold the message above to copy it.");
+      });
+    }
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
