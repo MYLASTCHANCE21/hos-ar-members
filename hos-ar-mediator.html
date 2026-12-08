@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>HOS-AR Framework</title>
+<style>
+  :root{
+    --ink:#1c1c1e; --mut:#5f5f66; --line:#e2e2e6; --bg:#f7f7f8;
+    --card:#ffffff; --acc:#1f5f8b; --acc-dark:#174a6d; --warn:#b3541e;
+    --safe:#2e7d4f; --focus-bg:#eef4f9; --warn-bg:#fde8e4; --safe-bg:#e6f2ea;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header{background:var(--ink);color:#fff;padding:16px}
+  header .wrap{max-width:720px;margin:0 auto}
+  header h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.01em}
+  header p{margin:4px 0 0;font-size:13px;color:#c9c9ce}
+  main{max-width:720px;margin:0 auto;padding:12px 12px 28px}
+  .tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:2px 0 12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+  .tabs button{min-height:48px;padding:8px 4px;font-size:13.5px;line-height:1.15;background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .tabs button.sel{background:var(--acc);border-color:var(--acc);color:#fff;outline:none}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:10px 0}
+  .card h2{margin:0 0 6px;font-size:16px}
+  .card h3{margin:16px 0 6px;font-size:14.5px}
+  .card p{margin:6px 0}
+  .note{font-size:12.5px;color:var(--mut)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .metric{background:var(--bg);border-radius:8px;padding:10px 12px;min-width:0}
+  .metric .k{font-size:11.5px;color:var(--mut);line-height:1.3}
+  .metric .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+  .metric.hero{background:var(--focus-bg)}
+  .metric.hero .v{color:var(--acc-dark)}
+  button,.btnlink{font:inherit;font-size:15px;min-height:48px;padding:11px 16px;border-radius:10px;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:650;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  button:active,.btnlink:active{background:var(--acc-dark)}
+  button.ghost,.btnlink.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  button.danger{background:#fff;color:var(--warn);border-color:var(--warn);min-height:40px;padding:7px 12px;font-size:13.5px}
+  .focus{font-size:14.5px;background:var(--focus-bg);border-left:3px solid var(--acc);padding:10px 12px;border-radius:0 8px 8px 0;margin-top:10px}
+  input[type=text],input[type=tel],input[type=email],input[type=url],input[type=number],textarea{font:inherit;font-size:16px;padding:11px 12px;border-radius:8px;border:1px solid var(--line);width:100%;background:#fff;color:var(--ink);min-height:48px}
+  textarea{line-height:1.5;resize:vertical}
+  .field{margin:10px 0}
+  .field label{display:block;font-size:13.5px;font-weight:650;margin-bottom:4px}
+  .field .hint{font-size:12px;color:var(--mut);font-weight:400}
+  .hidden{display:none!important}
+  .member{padding:14px 0;border-top:1px solid var(--line)}
+  .member:first-child{border-top:none;padding-top:4px}
+  .member .mrow{display:flex;gap:8px;align-items:center}
+  .member .mrow input{flex:1;min-width:0;font-weight:650}
+  .member .readout{font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums;flex:1;min-width:180px;white-space:pre-line;line-height:1.55}
+  .recv-name{font-weight:700;font-size:15px}
+  .recv-when{font-size:12px;color:var(--mut);margin-left:8px;white-space:nowrap}
+  .num-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}
+  .num-field{display:block;font-size:13px;color:var(--mut)}
+  .num-field b{display:block;color:var(--ink);font-size:14.5px}
+  .num-field .range{display:block;font-size:11px;margin-bottom:3px}
+  .num-field input{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;padding:11px 4px}
+  details{border-top:1px solid var(--line)}
+  details:first-of-type{border-top:none}
+  summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:15px;cursor:pointer;padding:8px 2px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--acc);font-weight:400;padding-left:12px}
+  details[open] summary::after{content:"–"}
+  .guide-body{padding:0 2px 14px;font-size:14.5px}
+  .guide-body p{margin:6px 0}
+  .guide-body ul,.guide-body ol{margin:6px 0;padding-left:20px}
+  .guide-body li{margin:4px 0}
+  .scale{margin:10px 0}
+  .scale b{font-size:14.5px}
+  .eq{background:var(--bg);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums;font-size:14.5px;margin:8px 0}
+  .grit-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+  .grit-table th,.grit-table td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .grit-table th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .grit-table td:first-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pathway{list-style:none;padding:0;margin:8px 0}
+  .pathway li{padding:7px 0;border-bottom:1px solid var(--line)}
+  .pathway li:last-child{border-bottom:none}
+  .pathway b{display:inline-block;min-width:128px}
+  footer{max-width:720px;margin:0 auto;padding:4px 16px 28px;font-size:11.5px;color:var(--mut)}
+  code{font-size:12.5px}
+  .qr-wrap{text-align:center;margin:12px 0}
+  .qr-box{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;max-width:100%}
+  .qr-box svg{display:block;width:min(260px,72vw);height:auto}
+  .qr-empty{width:min(260px,72vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13.5px;padding:16px;text-align:center}
+  #qrStatus{min-height:20px;margin:8px 0 0;font-size:13.5px;color:var(--safe);font-weight:600;text-align:center}
+  button:disabled{opacity:.45;cursor:default}
+  .qr-overlay{position:fixed;inset:0;background:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+  .qr-overlay svg{display:block;width:min(88vw,66vh);height:auto}
+  .qr-overlay h2{margin:0;font-size:20px}
+  .qr-overlay p{margin:0;color:var(--mut);font-size:14px;max-width:420px}
+  @media(max-width:380px){
+    .tabs button{font-size:12.5px}
+    .pathway b{display:block;min-width:0}
+  }
+</style>
+</head>
+<body>
+<header id="pageHeader">
+  <div class="wrap">
+    <h1>HOS-AR Framework</h1>
+    <p id="headerSub">Mediator page &middot; recorded addiction-recovery routing rules &middot; research framework &mdash; not a clinical instrument</p>
+  </div>
+</header>
+<main>
+  <nav class="tabs" id="tabs" aria-label="Framework sections">
+    <button type="button" id="tabGrp" class="sel">Mediator</button>
+    <button type="button" id="tabGuide">Guide</button>
+  </nav>
+
+  <!-- ============ MEDIATOR ============ -->
+  <section id="paneGrp">
+    <div class="card">
+      <h2>Members&rsquo; check-in QR code</h2>
+      <p class="note">Show this code to the group. Each person scans it with their phone camera and the <b>members&rsquo; check-in page</b> opens as a webpage in their phone&rsquo;s browser &mdash; the statement first, then their name, their numbers, the equations, and the send. No group routing and no one else&rsquo;s scores. They put their numbers in and send them straight to you.</p>
+      <div class="qr-wrap">
+        <div class="qr-box" id="qrBox" role="img" aria-label="QR code that opens the members&rsquo; check-in page"><div class="qr-empty">Generating QR code&hellip;</div></div>
+      </div>
+      <p id="qrStatus" aria-live="polite"></p>
+      <div class="row" style="justify-content:center;margin-top:8px">
+        <button type="button" id="qrBigBtn" disabled>Show QR code bigger</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Received submissions</h2>
+      <p class="note">When a member hits Send on their check-in page, their results come straight here &mdash; nothing to paste. This section loads them on its own when the page opens, and the group results below are calculated from them automatically.</p>
+      <div class="row">
+        <button type="button" id="recvRefreshBtn">Refresh</button>
+      </div>
+      <p class="note" id="recvStatus" aria-live="polite" style="min-height:18px">Loading received submissions&hellip;</p>
+      <div id="recvList"></div>
+    </div>
+    <div class="card">
+      <h2>Mediator calculator</h2>
+      <p class="note">When a member&rsquo;s check-in message comes back to you, paste it here &mdash; one message, or several pasted together. The calculator reads each person&rsquo;s name and S, T, I, R numbers out of the message by itself and calculates everything automatically: M1, M2, L master, L route, and GRIT for each member, and the group results below. You don&rsquo;t put any numbers in. Pasting the same person&rsquo;s message again updates their numbers instead of adding them twice. This lives on the mediator&rsquo;s device only; it is not a shared board, and members never see each other&rsquo;s scores.</p>
+      <div class="field">
+        <label for="pasteBox">Paste a member&rsquo;s sent message here</label>
+        <textarea id="pasteBox" rows="3" placeholder="Paste the check-in message exactly as it arrived&hellip;"></textarea>
+      </div>
+      <div class="row">
+        <button type="button" id="pasteBtn">Calculate from pasted message(s)</button>
+      </div>
+      <p class="note" id="pasteStatus" aria-live="polite" style="min-height:18px"></p>
+      <div id="members"></div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" id="addMemberBtn">+ Add a member by hand</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Group results &mdash; calculated automatically</h2>
+      <div class="grid">
+        <div class="metric hero"><div class="k">Group number = average L master</div><div class="v" id="gAvg">&ndash;</div></div>
+        <div class="metric"><div class="k">Floor = lowest L master (minimum)</div><div class="v" id="gLg">&ndash;</div></div>
+        <div class="metric"><div class="k">Median L master</div><div class="v" id="gMed">&ndash;</div></div>
+        <div class="metric"><div class="k">Members</div><div class="v" id="gN">&ndash;</div></div>
+        <div class="metric hero"><div class="k">Room GRIT</div><div class="v" id="gRoomGrit">&ndash;</div></div>
+        <div class="metric"><div class="k">Below the room (individual support)</div><div class="v" id="gBelow" style="font-size:16px;line-height:1.35">&ndash;</div></div>
+      </div>
+      <div class="focus" id="gMsg"></div>
+      <div id="gGrit" style="margin-top:14px"></div>
+      <p class="note">The group number is the <b>average</b> of everyone&rsquo;s L master &mdash; not the minimum, so one person&rsquo;s low score does not cap the whole group. The floor (the minimum L master) is shown separately and still shows who needs individual support; it does not set the ceiling. An isolated low score is an individual support need; a shared low link (2+ members) can support a group modality change.</p>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section id="paneGuide" class="hidden">
+    <div class="card">
+      <h2>What HOS-AR is</h2>
+      <p>A routing and pacing layer for recovery groups. It organizes check-ins, coping tools, emotional-load pacing, reflection, and progress tracking. It does not invent new treatment modalities, and it does not replace the facilitator&rsquo;s training, withdrawal scales, risk assessment, or medication decisions.</p>
+      <p class="note">Research framework &mdash; not a clinical instrument. Scores describe session state, not traits. Same framework, same equations as the HOS therapy router.</p>
+    </div>
+
+    <div class="card">
+      <details open>
+        <summary>STIR &mdash; the four scores</summary>
+        <div class="guide-body">
+          <div class="scale"><b>S &middot; Safety / Stability (0&ndash;10)</b>
+            <p>Safety first. Anchors: 9&ndash;10 settled; 7&ndash;8 mild restlessness; 5&ndash;6 noticeable craving; 3&ndash;4 strong craving; 0&ndash;2 cannot hold the room.</p></div>
+          <div class="scale"><b>T &middot; Tools (0&ndash;10)</b>
+            <p>Score what is <b>reachable under load</b>, not what is recitable.</p></div>
+          <div class="scale"><b>I &middot; Internalization (0&ndash;2)</b>
+            <p>0&ndash;0.5 the facilitator carries it; 1.0 uses skills when prompted; 1.5&ndash;2.0 initiates, helps others, owns the plan.</p></div>
+          <div class="scale"><b>R &middot; Reflection / load (0&ndash;10)</b>
+            <p>High R = greater load / looping. Low R = limited reflection.</p></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>The equations</summary>
+        <div class="guide-body">
+          <div class="eq">
+            M1 = S + (T&times;I) + R &middot; surface capacity<br>
+            M2 = S + (T&times;I) &minus; R &middot; depth capacity<br>
+            M1 &minus; M2 = 2R &middot; M1 + M2 = 2(S + TI)<br>
+            L master = min(S, T, 5I, R)<br>
+            L route = min(S, T, R)
+          </div>
+          <p>The factor 5 converts I from its 0&ndash;2 scale to the 0&ndash;10 comparison scale (10 &divide; 2 = 5). The 5 appears <b>only</b> in the lowest-link calculation &mdash; never in M1 or M2, which use I raw.</p>
+          <p>The lowest of S, T, R names the intervention point:</p>
+          <ul>
+            <li><b>Low Safety:</b> prioritize safety, orientation, and regulation.</li>
+            <li><b>Low Tools:</b> provide a reachable tool or reduce complexity.</li>
+            <li><b>Low Internalization:</b> facilitator carries more of the structure; don&rsquo;t demand independent processing.</li>
+            <li><b>High Reflection/load:</b> reduce verbal demand, choices, pace, and cognitive load.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Circuit breaker &mdash; Safe Mode</summary>
+        <div class="guide-body">
+          <div class="eq">Enter Safe Mode when S + T &lt; 5<br>Exit when S + T &ge; 5.5<br>Between 5 and 5.5, hold the current state (hysteresis)</div>
+          <p>Safe Mode means grounding, containment, urge surfing, co-regulation, and stabilization. While in Safe Mode: no trigger review, no peer feedback, no craving exposure, no intensive processing.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>The six-step recovery pathway</summary>
+        <div class="guide-body">
+          <ol class="pathway">
+            <li><b>1. Stabilize</b> Safety and steadiness first.</li>
+            <li><b>2. Accept Support</b> Let the group and facilitator carry structure.</li>
+            <li><b>3. Internalize</b> Skills move from prompted to owned.</li>
+            <li><b>4. Reflect</b> Look at patterns at a manageable pace.</li>
+            <li><b>5. Adapt</b> Adjust the plan instead of shame.</li>
+            <li><b>6. Integrate</b> The plan becomes part of daily life.</li>
+          </ol>
+          <p>Safety before processing; support before independence; practice before mastery; reflection at a manageable pace; adaptation instead of shame.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Group rules</summary>
+        <div class="guide-body">
+          <div class="eq">Group number = (sum of each member&rsquo;s L master) &divide; number of members<br>L master = min(S, T, 5I, R) &middot; Floor = minimum L master &middot; Median = median L master</div>
+          <p>The group number is the <b>average</b> of the members&rsquo; L master values, not the minimum. One person at 2 or 3 must not cap the whole group. The minimum is the floor, shown separately; it identifies who needs individual support and does not set the ceiling.</p>
+          <p>Three pathways:</p>
+          <ul>
+            <li><b>Group activity</b> &mdash; what fits the room as a whole.</li>
+            <li><b>Individual support</b> &mdash; an isolated low score is one person&rsquo;s support need; it does not redirect the group.</li>
+            <li><b>Immediate safety</b> &mdash; safety needs come before everything else.</li>
+          </ul>
+          <p>A shared low link (2+ members at the minimum) can support a group modality change. The leader makes two distinct decisions: what fits the group, and whether a member needs support beyond the session.</p>
+          <p>The mediator shows the QR code from this mediator page; each member scans it and the separate members&rsquo; check-in page opens on their phone &mdash; the statement first, then their name, their numbers, the equations, and the send. Each member enters their numbers individually and sends them straight to the mediator. Only the mediator sees what is sent &mdash; no other member sees it. This mediator page lives on the mediator&rsquo;s device. When a member hits Send, their results arrive here on their own and the group results are calculated from them automatically. If a check-in comes back as a message another way, the mediator can also paste it into the Calculator and it reads each name and S/T/I/R numbers out of the message and calculates automatically &mdash; the mediator does not put the numbers in by hand.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>GRIT ceiling &mdash; how deep the work goes</summary>
+        <div class="guide-body">
+          <p>GRIT is defined on L master = min(S, T, 5I, R). Used depth never exceeds scored depth.</p>
+          <table class="grit-table">
+            <tr><th>L master</th><th>GRIT</th><th>What it means</th></tr>
+            <tr><td>below 1</td><td>0 &middot; Off</td><td>No deep work. Grounding, containment, resource-building only.</td></tr>
+            <tr><td>1 to below 4</td><td>0.5 &middot; Glimpse</td><td>Name that the issue exists. Do not enter it. Return to grounding.</td></tr>
+            <tr><td>4 to below 7</td><td>1 &middot; Observer</td><td>Facts only: what, when, who. Keep activation low; if it rises, step back.</td></tr>
+            <tr><td>7 to below 9</td><td>1.5 &middot; Integration</td><td>How it still steers today. Feeling only if the room holds it; else drop to 1.0.</td></tr>
+            <tr><td>9 and up</td><td>2 &middot; Recalibration</td><td>Full-depth work. Only with I &ge; 1.0 and the room steady.</td></tr>
+          </table>
+          <ul>
+            <li>Exact band edges take the upper band (L = 4 &rarr; 1, L = 7 &rarr; 1.5, L = 9 &rarr; 2). Decimals between bands take the lower band (3.5 &rarr; 0.5, 6.5 &rarr; 1.0).</li>
+            <li>Safe Mode (S + T &lt; 5) forces a member&rsquo;s GRIT to 0.</li>
+            <li>I below 1.0 blocks GRIT 2.0; that member caps at 1.5.</li>
+            <li>Room GRIT comes from the group average (average L master), with the median-based GRIT shown beside it. If the two disagree, read the lower one before going deeper.</li>
+            <li>Room GRIT steps <b>down</b> at once, but steps <b>up</b> only after +0.5 past the band edge.</li>
+            <li>Members below the room&rsquo;s GRIT get individual support at their own depth instead of capping everyone.</li>
+          </ul>
+          <p class="note">PROPOSED, not yet in the record: between-band decimals take the lower band; room GRIT steps down at once and steps up only after +0.5 past the band edge.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Zones</summary>
+        <div class="guide-body">
+          <ul>
+            <li><b>STABILIZE</b> &mdash; low activation: build the container.</li>
+            <li><b>WORK</b> &mdash; active and resourced: skills, trigger review, rehearsal.</li>
+            <li><b>FLOOD</b> &mdash; craving spike or crisis: stabilize only.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Craving talk &amp; relapse disclosure</summary>
+        <div class="guide-body">
+          <h3>Craving-talk protocol</h3>
+          <ul>
+            <li>Time-box shares.</li>
+            <li>Pivot every craving share to a skill.</li>
+            <li>No war stories or glorified use detail.</li>
+          </ul>
+          <h3>Relapse disclosure protocol</h3>
+          <ul>
+            <li>Ease re-entry.</li>
+            <li>Contain the abstinence-violation effect.</li>
+            <li>Process feelings briefly.</li>
+            <li>Reaffirm the agreement.</li>
+            <li>Follow up individually.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>What HOS-AR does not do</summary>
+        <div class="guide-body">
+          <ul>
+            <li>Does not assess withdrawal (CIWA-Ar / COWS).</li>
+            <li>Does not replace risk assessment.</li>
+            <li>Does not decide medication.</li>
+            <li>Does not diagnose or predict.</li>
+            <li>Scores are not a measure of someone&rsquo;s worth, sobriety, likelihood of relapse, or success in recovery, and they do not invalidate a person or their experience.</li>
+            <li><b>Individual measurement:</b> A person&rsquo;s results belong to that person.</li>
+            <li><b>No comparative ranking:</b> Other members&rsquo; scores do not determine someone&rsquo;s progress or potential.</li>
+            <li><b>Personal development:</b> The meaningful comparison is with one&rsquo;s own previous observations, not another member.</li>
+            <li><b>Universal Humanity, Individual Experience.</b> The group provides a shared human environment. The framework provides a common language. But the individual&rsquo;s experience remains their own.</li>
+            <li>No matter how individual someone&rsquo;s problems are, they are universal. But no matter how universal someone&rsquo;s problems are, they belong to that individual. Because this is my pan&rsquo;s labyrinth of the human nature.</li>
+            <li>Does not use scores as rewards or punishments (never contingency-management criteria without separate justification).</li>
+            <li>Assumes confidentiality law is honored (42 CFR Part 2, stricter than HIPAA).</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Quick reference</summary>
+        <div class="guide-body">
+          <div class="eq">
+            S Safety 0&ndash;10 &middot; T Tools 0&ndash;10 &middot; I Internalization 0&ndash;2 &middot; R Reflection/load 0&ndash;10<br>
+            Breaker: Safe Mode in at S + T &lt; 5, out at S + T &ge; 5.5<br>
+            Route order: breaker first, then STIR profile &rarr; modality kind, L &rarr; depth, gates / GRIT &rarr; eligibility
+          </div>
+          <p><b>Scores guide conversation &mdash; they never authorize, prohibit, diagnose, or predict alone.</b></p>
+          <p class="note">OPEN: numeric stage cutoffs, full GRIT equation, complete breaker reset, clinical calibration.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="card" id="refCard">
+    <h2>Recorded reference</h2>
+    <p class="note">
+      M1 = S+(T&times;I)+R, M2 = S+(T&times;I)&minus;R &middot;
+      M1&minus;M2 = 2R, M1+M2 = 2(S+TI).<br>
+      Safe Mode: enter S+T&lt;5, exit S+T&ge;5.5, hold between (hysteresis).<br>
+      Stages: Stabilize &rarr; Accept Support &rarr; Internalize &rarr; Reflect
+      &rarr; Adapt &rarr; Integrate.<br>
+      OPEN: numeric stage cutoffs, full GRIT equation, complete breaker reset,
+      clinical calibration.
+    </p>
+  </div>
+</main>
+<footer id="pageFooter">HOS Addiction-Recovery Framework &middot; Alton Bryan &middot;
+recorded rules only &mdash; scores describe session state, not traits.</footer>
+
+<div id="qrOverlay" class="qr-overlay hidden" role="dialog" aria-modal="true" aria-label="Members&rsquo; check-in QR code, large">
+  <h2>Scan to open your check-in</h2>
+  <div id="qrBig"></div>
+  <p>Point your phone camera at the code. Your own check-in page opens on your phone.</p>
+  <button type="button" class="ghost" id="qrCloseBtn">Close</button>
+</div>
+
+<script>
+/* QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase,
+   MIT license (http://www.opensource.org/licenses/mit-license.php).
+   'QR Code' is a registered trademark of DENSO WAVE INCORPORATED. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+//# sourceMappingURL=/sm/26b4b0d0b1e283d6b3ec9857ac597d7a60c76ac17be1ef4c965f03086de426bb.map
+</script>
+<script>
+"use strict";
+/* Recorded HOS-AR rules. GRIT functions preserved exactly as verified. */
+function mEq(S,T,I,R){ var ti=T*I; return {M1:S+ti+R, M2:S+ti-R}; }
+function lowest(S,T,I,R){ return {Lm:Math.min(S,T,5*I,R), Lr:Math.min(S,T,R)}; }
+/* GRIT ceiling: L = min(S,T,5I,R) -> 0 | 0.5 | 1 | 1.5 | 2
+   Recorded bands: 1-3 -> 0.5, 4-6 -> 1, 7-8 -> 1.5, 9-10 -> 2.
+   PROPOSED: a decimal that falls between bands takes the LOWER band. */
+var GRIT_NAME={0:"Off",0.5:"Glimpse",1:"Observer",1.5:"Integration",2:"Recalibration"};
+var GRIT_DO={
+  0:"No deep work. Grounding, containment, resource-building only.",
+  0.5:"Name that the issue exists. Do not enter it. Return to grounding.",
+  1:"Facts only: what, when, who. Keep activation low; if it rises, step back.",
+  1.5:"How it still steers today. Feeling only if the room holds it; else drop to 1.0.",
+  2:"Full-depth work. Only with I \u2265 1.0 and the room steady."};
+function gritBand(L){ return L<1?0 : L<4?0.5 : L<7?1 : L<9?1.5 : 2; }
+function gritOne(S,T,I,Lm){            // breaker forces 0; I < 1.0 blocks GRIT 2.0
+  if(S+T<5) return 0;
+  var g=gritBand(Lm);
+  return (g===2 && I<1) ? 1.5 : g;
+}
+/* PROPOSED hold: step DOWN at once; step UP only after +0.5 past the band edge */
+var gritHeld=null;
+function gritStep(x,prev){
+  var g=gritBand(x);
+  if(prev===null || g<=prev) return g;
+  return Math.max(prev, gritBand(x-0.5));
+}
+function median(a){
+  if(!a.length) return null;
+  var s=a.slice().sort(function(x,y){return x-y;}), h=s.length>>1;
+  return s.length%2 ? s[h] : (s[h-1]+s[h])/2;
+}
+function limCh(S,T,R){
+  var m=Math.min(S,T,R);
+  return m===S?"S":(m===T?"T":"R");  // ties -> first of S,T,R
+}
+
+function routeOne(S,T,I,R){
+  var e=mEq(S,T,I,R), l=lowest(S,T,I,R);
+  return {M1:e.M1, M2:e.M2, Lm:l.Lm, Lr:l.Lr, ch:limCh(S,T,R)};
+}
+function setMode(m){
+  var panes={grp:"paneGrp",guide:"paneGuide"};
+  var tabs={grp:"tabGrp",guide:"tabGuide"};
+  if(!panes[m]) m="grp";
+  Object.keys(panes).forEach(function(k){
+    document.getElementById(panes[k]).classList.toggle("hidden", k!==m);
+    document.getElementById(tabs[k]).classList.toggle("sel", k===m);
+  });
+  if(m==="grp"){ renderGroup(); updateQR(); }
+  window.scrollTo(0,0);
+}
+
+/* ---- group (mediator calculator) ---- */
+var members=[];
+function memberName(m,i){ return (m.n||"").trim()||("Member "+(i+1)); }
+function addMember(){
+  members.push({n:"Member "+(members.length+1),S:7,T:7,I:1,R:4});
+  renderGroup();
+}
+function renderGroup(){
+  var w=document.getElementById("members"); w.innerHTML="";
+  if(!members.length){
+    var empty=document.createElement("p"); empty.className="note";
+    empty.textContent="No members entered yet.";
+    w.appendChild(empty);
+  }
+  members.forEach(function(m,i){
+    var d=document.createElement("div"); d.className="member";
+
+    var top=document.createElement("div"); top.className="mrow";
+    var name=document.createElement("input");
+    name.type="text"; name.value=m.n; name.setAttribute("aria-label","Member name");
+    name.addEventListener("input",function(){ members[i].n=name.value; gSummary(); });
+    top.appendChild(name); d.appendChild(top);
+
+    /* Calculator entry: type the numbers from the member's message.
+       Every result below and in the group card recalculates live. */
+    var grid=document.createElement("div"); grid.className="num-grid";
+    var RANGES={S:"0\u201310",T:"0\u201310",I:"0\u20132",R:"0\u201310"};
+    ["S","T","I","R"].forEach(function(k){
+      var label=document.createElement("label"); label.className="num-field";
+      var b=document.createElement("b"); b.textContent=k;
+      var range=document.createElement("span"); range.className="range";
+      range.textContent=RANGES[k];
+      label.appendChild(b); label.appendChild(range);
+      var input=document.createElement("input");
+      input.type="number"; input.inputMode="decimal";
+      input.min="0"; input.max=(k==="I"?"2":"10");
+      input.step=(k==="I"?"0.1":"0.5"); input.value=m[k];
+      input.setAttribute("aria-label",memberName(m,i)+" "+k);
+      input.addEventListener("input",function(){ gUpd(i,k,input.value); });
+      input.addEventListener("change",function(){ input.value=members[i][k]; });
+      label.appendChild(input); grid.appendChild(label);
+    });
+    d.appendChild(grid);
+
+    var bottom=document.createElement("div"); bottom.className="row";
+    bottom.style.marginTop="4px";
+    var readout=document.createElement("span"); readout.className="readout"; readout.id="gr"+i;
+    var remove=document.createElement("button");
+    remove.className="danger"; remove.textContent="Remove";
+    remove.addEventListener("click",function(){ members.splice(i,1); renderGroup(); });
+    bottom.appendChild(readout); bottom.appendChild(remove); d.appendChild(bottom);
+
+    w.appendChild(d);
+  });
+  members.forEach(function(m,i){ gRow(i); });
+  gSummary();
+}
+function gUpd(i,k,v){
+  var max=(k==="I"?2:10), n=parseFloat(v);
+  if(isNaN(n)) n=0;
+  members[i][k]=Math.min(max,Math.max(0,n)); /* clamp to the scale */
+  gRow(i); gSummary();
+}
+function gRow(i){
+  var m=members[i], r=routeOne(m.S,m.T,m.I,m.R);
+  var g=gritOne(m.S,m.T,m.I,r.Lm);
+  document.getElementById("gr"+i).textContent=
+    "M1 "+r.M1.toFixed(1)+" \u00B7 M2 "+r.M2.toFixed(1)+"\n"+
+    "L master "+r.Lm.toFixed(1)+" \u00B7 L route "+r.Lr.toFixed(1)+
+    " (lowest link: "+r.ch+")\n"+
+    "GRIT "+g+" ("+GRIT_NAME[g]+") \u00B7 Safe Mode: "+(m.S+m.T<5?"Yes":"No");
+}
+function gSummary(){
+  var avgEl=document.getElementById("gAvg"), floorEl=document.getElementById("gLg"),
+      medEl=document.getElementById("gMed"), nEl=document.getElementById("gN"),
+      msgEl=document.getElementById("gMsg");
+  nEl.textContent=members.length;
+  if(!members.length){
+    avgEl.textContent="\u2013"; floorEl.textContent="\u2013"; medEl.textContent="\u2013";
+    document.getElementById("gRoomGrit").textContent="\u2013";
+    document.getElementById("gBelow").textContent="\u2013";
+    msgEl.textContent="No check-ins yet. Received submissions load in above when a member hits Send, and the group results calculate from them automatically.";
+    document.getElementById("gGrit").innerHTML="";
+    gritHeld=null;
+    return;
+  }
+  /* OUR calculation: group number = AVERAGE of L master, never the
+     minimum. Floor = minimum L master (shown separately, does not
+     set the ceiling). Median = median L master. */
+  var Lms=members.map(function(m){ return routeOne(m.S,m.T,m.I,m.R).Lm; });
+  var floor=Math.min.apply(null,Lms);
+  var avg=Lms.reduce(function(a,b){return a+b;},0)/Lms.length;
+  var nMin=Lms.filter(function(v){return v===floor;}).length;
+  avgEl.textContent=avg.toFixed(2);
+  floorEl.textContent=floor.toFixed(1);
+  medEl.textContent=median(Lms).toFixed(1);
+  msgEl.textContent = nMin>=2
+    ? "Shared floor ("+nMin+" members at L master "+floor.toFixed(1)+"): can support a group modality change."
+    : "Floor "+floor.toFixed(1)+" (lowest L master) is isolated: individual support need \u2014 does not redirect the group or set the ceiling.";
+  gGrit();
+}
+function gGrit(){
+  var el=document.getElementById("gGrit");
+  el.innerHTML="";
+  if(!members.length) return;
+  var rs=members.map(function(m){ return routeOne(m.S,m.T,m.I,m.R); });
+  var Lms=rs.map(function(r){ return r.Lm; });
+  var mean=Lms.reduce(function(a,b){return a+b;},0)/Lms.length, med=median(Lms);
+  var gi=members.map(function(m,i){ return gritOne(m.S,m.T,m.I,rs[i].Lm); });
+  gritHeld=gritStep(mean,gritHeld);
+  var pace=gritHeld, medG=gritBand(med);
+  var below=[];
+  members.forEach(function(m,i){ if(gi[i]<pace) below.push(memberName(m,i)+" ("+gi[i]+")"); });
+  document.getElementById("gRoomGrit").textContent=pace+" ("+GRIT_NAME[pace]+")";
+  document.getElementById("gBelow").textContent=below.length?below.join(", "):"Nobody";
+
+  var grid=document.createElement("div"); grid.className="grid";
+  [["Room GRIT (group average L master "+mean.toFixed(2)+")",pace],
+   ["Median L master "+med.toFixed(1)+" gives",medG]].forEach(function(pair){
+    var metric=document.createElement("div"); metric.className="metric";
+    var k=document.createElement("div"); k.className="k"; k.textContent=pair[0];
+    var v=document.createElement("div"); v.className="v"; v.textContent=pair[1];
+    metric.appendChild(k); metric.appendChild(v); grid.appendChild(metric);
+  });
+  el.appendChild(grid);
+
+  var focus=document.createElement("div"); focus.className="focus";
+  var fb=document.createElement("b"); fb.textContent=GRIT_NAME[pace]+": ";
+  focus.appendChild(fb);
+  focus.appendChild(document.createTextNode(GRIT_DO[pace]));
+  el.appendChild(focus);
+
+  var indiv=document.createElement("p"); indiv.className="note";
+  var ib=document.createElement("b"); ib.textContent="Individual GRIT: ";
+  indiv.appendChild(ib);
+  indiv.appendChild(document.createTextNode(
+    members.map(function(m,i){ return memberName(m,i)+" "+gi[i]; }).join(" \u00B7 ")));
+  el.appendChild(indiv);
+
+  var belowP=document.createElement("p"); belowP.className="note";
+  belowP.textContent=(below.length
+    ? "Below the room, so individual support at their own depth: "+below.join(", ")+". "
+    : "Nobody is below the room's GRIT. ")+
+    "Room GRIT paces the group (used never exceeds scored); the lowest members are protected individually, not by capping everyone.";
+  el.appendChild(belowP);
+
+  if(medG!==pace){
+    var disagree=document.createElement("p"); disagree.className="note";
+    disagree.textContent="Mean and median disagree. Read the lower one before going deeper.";
+    el.appendChild(disagree);
+  }
+
+  var proposed=document.createElement("p"); proposed.className="note";
+  proposed.textContent="PROPOSED, not yet in the record: between-band decimals take the lower band; room GRIT steps down at once and steps up only after +0.5 past the band edge. Room GRIT uses L master (min of S, T, 5I, R) because GRIT is defined on it.";
+  el.appendChild(proposed);
+}
+
+/* ---- automatic calculate from sent-back messages ----
+   Members send one fixed-format message from their page:
+   "Name \u2014 HOS-AR check-in 7 Dec, 3:45pm. S 3, T 2, I 1.0, R 4.
+    M1 ..., M2 .... L master ..., L route .... Lowest link ... (...).
+    GRIT ... (...). Safe Mode: No."
+   The mediator pastes what arrived (one message, or several
+   together) and the name + S/T/I/R are read out of the text --
+   no numbers typed in by hand. A message that does not match
+   the format, or carries numbers off the scale, is reported
+   plainly and nothing is invented for it; that member can
+   still be added by hand below. Nothing arrives here on its
+   own: results reach the mediator only as messages on their
+   phone, and the mediator pastes them. */
+function pastedName(text, dashAt){
+  var before=text.slice(Math.max(0,dashAt-120),dashAt);
+  var seg=before.split(/[\n\r]/).pop();
+  /* Several messages pasted together on one line: the name sits
+     after the previous message's last sentence. Only cut there
+     when what precedes it is a previous check-in, so a name
+     like "J. Smith" stays whole. */
+  var dot=seg.lastIndexOf(". ");
+  if(dot>=0 && seg.slice(0,dot).indexOf("HOS-AR check-in")>=0) seg=seg.slice(dot+2);
+  seg=seg.replace(/\s+/g," ").trim();
+  if(seg.length>60) seg=seg.slice(seg.length-60).trim();
+  return seg||"Participant";
+}
+function parsePasted(text){
+  var re=/[\u2014\u2013-]\s*HOS-AR check-in\b[\s\S]{0,60}?\bS\s*(\d+(?:\.\d+)?)\s*,\s*T\s*(\d+(?:\.\d+)?)\s*,\s*I\s*(\d+(?:\.\d+)?)\s*,\s*R\s*(\d+(?:\.\d+)?)/g;
+  var added=[], updated=[], matched=0, m;
+  while((m=re.exec(text))!==null){
+    matched++;
+    var S=parseFloat(m[1]), T=parseFloat(m[2]),
+        I=parseFloat(m[3]), R=parseFloat(m[4]);
+    if(S>10||T>10||I>2||R>10) continue;   /* off the scale: not read in */
+    var name=pastedName(text,m.index);
+    var existing=-1;
+    for(var i=0;i<members.length;i++){
+      if(members[i].n.trim().toLowerCase()===name.toLowerCase()){ existing=i; break; }
+    }
+    if(existing>=0){
+      members[existing]={n:name,S:S,T:T,I:I,R:R};
+      updated.push(name);
+    }else{
+      members.push({n:name,S:S,T:T,I:I,R:R});
+      added.push(name);
+    }
+  }
+  var headers=(text.match(/HOS-AR check-in/g)||[]).length;
+  var failed=Math.max(headers,matched)-(added.length+updated.length);
+  return {added:added,updated:updated,failed:failed};
+}
+function processPaste(){
+  var box=document.getElementById("pasteBox");
+  var status=document.getElementById("pasteStatus");
+  var text=box.value.trim();
+  if(!text){
+    status.textContent="Paste a member\u2019s sent message first, then calculate.";
+    return;
+  }
+  var r=parsePasted(text);
+  var done=r.added.concat(r.updated);
+  if(done.length) renderGroup();   /* group results recalculate automatically */
+  if(done.length && !r.failed){
+    box.value="";
+    status.textContent="Read in automatically: "+done.join(", ")+
+      ". Group results below are calculated from their numbers.";
+  }else if(done.length && r.failed){
+    status.textContent="Read in automatically: "+done.join(", ")+". "+
+      r.failed+" message"+(r.failed===1?"":"s")+" couldn\u2019t be read \u2014 no numbers were added for "+
+      (r.failed===1?"it":"them")+". Check the full sent message was pasted, or add that member by hand below.";
+  }else{
+    status.textContent="Couldn\u2019t read that message \u2014 no numbers were added. "+
+      "Paste the member\u2019s sent check-in exactly as it arrived, or add the member by hand below.";
+  }
+}
+
+/* ---- received submissions (automatic, no pasting) ----
+   When a member hits Send on their check-in page, their
+   results are posted to the backend below. This section
+   loads them with a GET when the page opens and again on
+   Refresh. Each member's M1, M2, L master, L route, GRIT
+   ceiling, and Safe Mode are worked out here from their
+   S, T, I, R with the same routeOne/gritOne rules the
+   calculator uses -- the backend's own computed fields are
+   not trusted for display. Received members are fed into
+   the same members list the calculator and group results
+   calculate from, marked src:"received" so a refresh
+   updates them in place without touching members added by
+   paste or by hand. If the load fails, that is said plainly
+   and nothing is invented. */
+var RECEIVED_URL="https://script.google.com/macros/s/AKfycbxwMRHgQr40MuLfMO5uNhm1vZBjYhpqmCQbHGCcL7Ay1XEn0mtrwKbP_Y3wJym9jaDV2Q/exec";
+var recvLoading=false, recvLoadedOnce=false;
+function recvNum(v){ var n=parseFloat(v); return isFinite(n)?n:null; }
+function recvFmt(v){ return String(Math.round(v*10)/10); }
+function recvWhen(ts){
+  if(ts===null||ts===undefined||ts==="") return "";
+  var d=new Date(ts);
+  if(isNaN(d.getTime())) return "";
+  return "Received "+d.toLocaleString(undefined,
+    {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+}
+/* Keep the latest submission per member name, in the order
+   those latest submissions arrived. A submission whose
+   numbers are missing or off the scale is not read in. */
+function recvClean(submissions){
+  var byName={}, order=[], skipped=0;
+  submissions.forEach(function(sub){
+    if(!sub||typeof sub!=="object"){ skipped++; return; }
+    var S=recvNum(sub.S), T=recvNum(sub.T),
+        I=recvNum(sub.I), R=recvNum(sub.R);
+    if(S===null||T===null||I===null||R===null||
+       S<0||S>10||T<0||T>10||I<0||I>2||R<0||R>10){ skipped++; return; }
+    var name=String(sub.name||"").replace(/\s+/g," ").trim()||"Participant";
+    var key=name.toLowerCase();
+    var when=sub.timestamp;
+    var prev=byName[key];
+    if(prev){
+      var prevTime=new Date(prev.timestamp).getTime();
+      var thisTime=new Date(when).getTime();
+      if(isFinite(prevTime)&&isFinite(thisTime)&&thisTime<prevTime) return;
+      order.splice(order.indexOf(key),1);
+    }
+    byName[key]={n:name,S:S,T:T,I:I,R:R,timestamp:when};
+    order.push(key);
+  });
+  return {list:order.map(function(k){ return byName[k]; }),skipped:skipped};
+}
+function renderReceived(list){
+  var w=document.getElementById("recvList"); w.innerHTML="";
+  list.forEach(function(m){
+    var r=routeOne(m.S,m.T,m.I,m.R);
+    var g=gritOne(m.S,m.T,m.I,r.Lm);
+    var d=document.createElement("div"); d.className="member";
+    var top=document.createElement("div"); top.className="mrow";
+    var name=document.createElement("span"); name.className="recv-name";
+    name.textContent=m.n;
+    top.appendChild(name);
+    var when=recvWhen(m.timestamp);
+    if(when){
+      var whenEl=document.createElement("span"); whenEl.className="recv-when";
+      whenEl.textContent=when;
+      top.appendChild(whenEl);
+    }
+    d.appendChild(top);
+    var readout=document.createElement("div"); readout.className="readout";
+    readout.textContent=
+      "S "+recvFmt(m.S)+" \u00B7 T "+recvFmt(m.T)+
+      " \u00B7 I "+m.I.toFixed(1)+" \u00B7 R "+recvFmt(m.R)+"\n"+
+      "M1 "+r.M1.toFixed(1)+" \u00B7 M2 "+r.M2.toFixed(1)+"\n"+
+      "L master "+r.Lm.toFixed(1)+" \u00B7 L route "+r.Lr.toFixed(1)+
+      " (lowest link: "+r.ch+")\n"+
+      "GRIT "+g+" ("+GRIT_NAME[g]+") \u00B7 Safe Mode: "+
+      (m.S+m.T<5?"Yes":"No");
+    d.appendChild(readout);
+    w.appendChild(d);
+  });
+}
+/* Feed the received members into the calculator's members
+   list so the group number, floor, median, and room GRIT
+   calculate from them with no pasting. Members added by
+   paste or by hand are left as they are, unless a received
+   submission carries the same name -- then it updates that
+   member instead of counting them twice. */
+function applyReceived(list){
+  var pending={};
+  list.forEach(function(m){ pending[m.n.toLowerCase()]=m; });
+  members=members.filter(function(m){
+    var key=m.n.trim().toLowerCase();
+    if(pending[key]){
+      var sub=pending[key]; delete pending[key];
+      m.n=sub.n; m.S=sub.S; m.T=sub.T; m.I=sub.I; m.R=sub.R;
+      m.src="received";
+      return true;
+    }
+    return m.src!=="received";
+  });
+  list.forEach(function(m){
+    if(pending[m.n.toLowerCase()]){
+      members.push({n:m.n,S:m.S,T:m.T,I:m.I,R:m.R,src:"received"});
+    }
+  });
+  renderGroup();
+}
+function loadReceived(){
+  if(recvLoading) return;
+  recvLoading=true;
+  var status=document.getElementById("recvStatus");
+  var btn=document.getElementById("recvRefreshBtn");
+  btn.disabled=true; btn.textContent="Refreshing\u2026";
+  status.textContent="Loading received submissions\u2026";
+  var done=function(){
+    recvLoading=false;
+    btn.disabled=false; btn.textContent="Refresh";
+  };
+  var fail=function(){
+    done();
+    status.textContent=recvLoadedOnce
+      ? "Couldn\u2019t refresh the received submissions. Showing the last ones loaded \u2014 tap Refresh to try again."
+      : "Couldn\u2019t load the received submissions. Check your connection and tap Refresh. Nothing is shown until they load; the paste box below still works as a fallback.";
+  };
+  var controller=("AbortController" in window)?new AbortController():null;
+  var timer=controller?setTimeout(function(){ controller.abort(); },20000):null;
+  fetch(RECEIVED_URL,{cache:"no-store",
+      signal:controller?controller.signal:undefined})
+    .then(function(res){
+      if(timer) clearTimeout(timer);
+      if(!res.ok) throw new Error("HTTP "+res.status);
+      return res.json();
+    })
+    .then(function(data){
+      if(!data||data.ok!==true||!Array.isArray(data.submissions)){
+        throw new Error("Unexpected response");
+      }
+      var cleaned=recvClean(data.submissions);
+      recvLoadedOnce=true;
+      renderReceived(cleaned.list);
+      applyReceived(cleaned.list);
+      done();
+      var msg=cleaned.list.length
+        ? "Loaded "+cleaned.list.length+" received submission"+
+          (cleaned.list.length===1?"":"s")+
+          ". They are included in the group results below."
+        : "No submissions received yet. When a member hits Send on their check-in page, their results will appear here \u2014 tap Refresh to check again.";
+      if(cleaned.skipped){
+        msg+=" "+cleaned.skipped+" submission"+
+          (cleaned.skipped===1?"":"s")+
+          " couldn\u2019t be read and "+
+          (cleaned.skipped===1?"was":"were")+" not included.";
+      }
+      status.textContent=msg;
+    })
+    .catch(function(){
+      if(timer) clearTimeout(timer);
+      fail();
+    });
+}
+
+/* ---- members' QR code (mediator page) ----
+   Pre-generated on this page itself, ready to scan as soon as
+   the mediator opens it -- nothing to paste first. It encodes
+   the members' check-in page address directly, so a scan opens
+   that page in the phone's browser. Never encode this page's
+   own address. Generated on-device with the vendored QR
+   library above; no network call. */
+var MEMBERS_URL="https://MYLASTCHANCE21.github.io/hos-ar-members/hos-ar-members.html";
+var qrText="";
+function qrSVG(text){
+  var qr=qrcode(0,"M");           // auto version, medium error correction
+  qr.addData(text);
+  qr.make();
+  var n=qr.getModuleCount(), quiet=4, size=n+quiet*2, d="";
+  for(var r=0;r<n;r++){
+    for(var c=0;c<n;c++){
+      if(qr.isDark(r,c)) d+="M"+(c+quiet)+" "+(r+quiet)+"h1v1h-1z";
+    }
+  }
+  return '<svg viewBox="0 0 '+size+' '+size+'" xmlns="http://www.w3.org/2000/svg" '+
+    'shape-rendering="crispEdges" aria-hidden="true">'+
+    '<rect width="'+size+'" height="'+size+'" fill="#ffffff"/>'+
+    '<path d="'+d+'" fill="#000000"/></svg>';
+}
+function qrPlaceholder(box,msg){
+  box.innerHTML="";
+  var d=document.createElement("div");
+  d.className="qr-empty"; d.textContent=msg;
+  box.appendChild(d);
+}
+function updateQR(){
+  var box=document.getElementById("qrBox");
+  if(!box) return;
+  var status=document.getElementById("qrStatus");
+  var btn=document.getElementById("qrBigBtn");
+  try{
+    var pLink=MEMBERS_URL;
+    box.innerHTML=qrSVG(pLink);
+    qrText=pLink; btn.disabled=false;
+    status.textContent="Ready to scan. This code opens the members\u2019 check-in page in the phone\u2019s browser \u2014 the statement, their name, numbers, equations, and send.";
+  }catch(e){
+    qrText=""; btn.disabled=true;
+    status.textContent="The QR code could not be generated here.";
+    qrPlaceholder(box,"No QR code yet.");
+  }
+}
+function showQRBig(){
+  if(!qrText) return;
+  document.getElementById("qrBig").innerHTML=qrSVG(qrText);
+  document.getElementById("qrOverlay").classList.remove("hidden");
+}
+function hideQRBig(){
+  var o=document.getElementById("qrOverlay");
+  if(o) o.classList.add("hidden");
+}
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape") hideQRBig();
+});
+
+/* All controls are wired here with addEventListener. Inline
+   onclick/oninput attributes are blocked in some hosts (the app
+   webview and the public link), which left every tap dead even
+   though the page rendered. */
+function on(id,ev,fn){ var el=document.getElementById(id); if(el) el.addEventListener(ev,fn); }
+on("tabGrp","click",function(){ setMode("grp"); });
+on("tabGuide","click",function(){ setMode("guide"); });
+on("recvRefreshBtn","click",loadReceived);
+on("addMemberBtn","click",addMember);
+on("pasteBtn","click",processPaste);
+/* Pasting calculates on its own -- the mediator does not even
+   have to press the button. */
+on("pasteBox","paste",function(){ setTimeout(processPaste,0); });
+on("qrBigBtn","click",showQRBig);
+on("qrCloseBtn","click",hideQRBig);
+renderGroup(); updateQR(); loadReceived();
+</script>
+</body>
+</html>
