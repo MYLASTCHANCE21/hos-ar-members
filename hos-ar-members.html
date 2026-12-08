@@ -422,7 +422,7 @@
     <div class="section-body">
       <p class="preview-label" id="preview-label">Your results message</p>
       <div class="preview" id="message-preview" aria-labelledby="preview-label"></div>
-      <p class="submit-note">Nothing is sent automatically. You choose how to send it and pick who receives it in your own phone.</p>
+      <p class="submit-note">Tap Send and your results go straight to the mediator&rsquo;s page. Nothing is shared with anyone else.</p>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="btn-send">Send results to mediator</button>
         <button type="button" class="btn-secondary" id="btn-copy">Copy</button>
@@ -436,6 +436,8 @@
 <script>
 (function () {
   "use strict";
+
+  var BACKEND_URL = "https://script.google.com/macros/s/AKfycbxwMRHgQr40MuLfMO5uNhm1vZBjYhpqmCQbHGCcL7Ay1XEn0mtrwKbP_Y3wJym9jaDV2Q/exec";
 
   var GRIT_NAMES = {
     "0.0": "Off",
@@ -630,28 +632,39 @@
   });
 
   els.send.addEventListener("click", function () {
-    var message = buildMessage(update());
-    if (navigator.share) {
-      navigator.share({ title: "HOS-AR check-in", text: message }).then(function () {
-        setStatus("");
-      }).catch(function (err) {
-        if (err && err.name === "AbortError") {
-          setStatus("Nothing was sent.");
-        } else {
-          copyMessage(message).then(function () {
-            setStatus("Sharing didn\u2019t open, so your results were copied instead. Paste them to send.");
-          }).catch(function () {
-            setStatus("Sharing didn\u2019t open here. Use Copy, then paste your results to send them.");
-          });
-        }
-      });
-    } else {
-      copyMessage(message).then(function () {
-        setStatus("Share isn\u2019t available here, so your results were copied instead. Paste them to send.");
-      }).catch(function () {
-        setStatus("Share isn\u2019t available here. Press and hold the message above to copy it.");
-      });
-    }
+    var c = update();
+    var payload = {
+      name: els.name.value.trim() || "Participant",
+      S: c.S, T: c.T, I: c.I, R: c.R,
+      M1: c.M1, M2: c.M2,
+      lMaster: c.lMaster, lRoute: c.lRoute,
+      lowestKey: c.lowestKey,
+      grit: c.grit,
+      safeMode: c.safeMode,
+      focus: FOCUS[c.lowestKey],
+      message: buildMessage(c),
+      timestamp: new Date().toISOString()
+    };
+    els.send.disabled = true;
+    setStatus("Sending\u2026");
+    fetch(BACKEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload)
+    }).then(function (resp) {
+      if (!resp.ok) throw new Error("http " + resp.status);
+      return resp.json();
+    }).then(function (data) {
+      if (data && data.ok) {
+        setStatus("Sent to the mediator.");
+      } else {
+        throw new Error("not stored");
+      }
+    }).catch(function () {
+      setStatus("Not sent. Check your connection and tap Send again. Nothing was sent.");
+    }).then(function () {
+      els.send.disabled = false;
+    });
   });
 
   update();
